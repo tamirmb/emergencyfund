@@ -18,6 +18,18 @@ A self-hostable, open-source personal finance app built for **households**: one 
 - [Architecture & tech stack](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 
+## Development
+
+Requires Node 22, pnpm, and Postgres 16 (local, or `docker compose up -d db`).
+
+```bash
+pnpm install
+cp .env.example .env   # set DATABASE_URL and BETTER_AUTH_SECRET
+pnpm db:migrate
+pnpm dev               # http://localhost:5173
+pnpm test
+```
+
 ## Self-hosting (planned)
 
 ```bash

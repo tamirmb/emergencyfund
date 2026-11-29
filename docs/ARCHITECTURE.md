@@ -4,25 +4,25 @@
 
 ## 1. Tech Stack
 
-| Layer | Choice | Why |
-|---|---|---|
-| Language | **TypeScript** everywhere | One language across web, API, and future mobile. Shared types and validation. |
-| Monorepo | **pnpm workspaces** (+ Turborepo only if build times call for it) | Simple, fast, and shares packages with the future Expo app. |
-| API | **Hono** on Node 22 LTS | Small, fast, and standards-based. The typed RPC client (`hono/client`) gives web and mobile end-to-end types without codegen. It can also emit OpenAPI later for a public API. |
-| Validation | **Zod** | Shared request and response schemas in `packages/shared`. |
-| Database | **PostgreSQL 16+** | The same database for self-hosting and the future hosted version. Strong date and numeric support. |
-| ORM / migrations | **Drizzle ORM + drizzle-kit** | SQL-first, typed, lightweight. Migrations are checked in. |
-| Auth | **Better Auth** | Self-hosted with TS-native sessions, email and password, passkeys, and an organization plugin (maps to households). It has an Expo integration for later. |
-| Background jobs | **pg-boss** | A Postgres-backed queue and cron, so there's no Redis to run. Handles the daily sync, webhook processing, and retries. |
-| Web | **React + Vite**, **TanStack Router + TanStack Query** | A SPA served by the API container. No SSR needed for an authenticated app. The same data layer patterns carry over to React Native. |
-| UI | **Tailwind CSS + shadcn/ui (Radix)**, **Motion** for micro-interactions | Accessible primitives, owned code, and easy to theme for a delightful feel. |
-| Charts | **Recharts** (start); visx if more control is needed | Good enough for net-worth lines and breakdowns. |
-| Money | Integer minor units (`bigint`) + ISO-4217 currency code; formatted with `Intl.NumberFormat` | No float errors. |
-| Testing | **Vitest** (unit + API integration against a real Postgres via testcontainers or a compose service), **Playwright** (E2E, M1 happy path) | |
-| Lint / format | **Biome** | One fast tool. |
-| Mobile (later) | **Expo (React Native)** in `apps/mobile` | Reuses `packages/shared` and the typed API client. |
+| Layer            | Choice                                                                                                                                   | Why                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Language         | **TypeScript** everywhere                                                                                                                | One language across web, API, and future mobile. Shared types and validation.                                                                                                  |
+| Monorepo         | **pnpm workspaces** (+ Turborepo only if build times call for it)                                                                        | Simple, fast, and shares packages with the future Expo app.                                                                                                                    |
+| API              | **Hono** on Node 22 LTS                                                                                                                  | Small, fast, and standards-based. The typed RPC client (`hono/client`) gives web and mobile end-to-end types without codegen. It can also emit OpenAPI later for a public API. |
+| Validation       | **Zod**                                                                                                                                  | Shared request and response schemas in `packages/shared`.                                                                                                                      |
+| Database         | **PostgreSQL 16+**                                                                                                                       | The same database for self-hosting and the future hosted version. Strong date and numeric support.                                                                             |
+| ORM / migrations | **Drizzle ORM + drizzle-kit**                                                                                                            | SQL-first, typed, lightweight. Migrations are checked in.                                                                                                                      |
+| Auth             | **Better Auth**                                                                                                                          | Self-hosted with TS-native sessions, email and password, passkeys, and an organization plugin (maps to households). It has an Expo integration for later.                      |
+| Background jobs  | **pg-boss**                                                                                                                              | A Postgres-backed queue and cron, so there's no Redis to run. Handles the daily sync, webhook processing, and retries.                                                         |
+| Web              | **React + Vite**, **TanStack Router + TanStack Query**                                                                                   | A SPA served by the API container. No SSR needed for an authenticated app. The same data layer patterns carry over to React Native.                                            |
+| UI               | **Tailwind CSS + shadcn/ui (Radix)**, **Motion** for micro-interactions                                                                  | Accessible primitives, owned code, and easy to theme for a delightful feel.                                                                                                    |
+| Charts           | **Recharts** (start); visx if more control is needed                                                                                     | Good enough for net-worth lines and breakdowns.                                                                                                                                |
+| Money            | Integer minor units (`bigint`) + ISO-4217 currency code; formatted with `Intl.NumberFormat`                                              | No float errors.                                                                                                                                                               |
+| Testing          | **Vitest** (unit + API integration against a real Postgres via testcontainers or a compose service), **Playwright** (E2E, M1 happy path) |                                                                                                                                                                                |
+| Lint / format    | **Biome**                                                                                                                                | One fast tool.                                                                                                                                                                 |
+| Mobile (later)   | **Expo (React Native)** in `apps/mobile`                                                                                                 | Reuses `packages/shared` and the typed API client.                                                                                                                             |
 
-## 2. Repository Layout (planned)
+## 2. Repository Layout
 
 ```
 apps/
@@ -32,7 +32,7 @@ apps/
 packages/
   shared/         # zod schemas, domain types, money utils, net-worth math (pure functions)
   db/             # drizzle schema, migrations, seed
-  providers/      # provider interface + plaid, manual, (later) simplefin adapters
+  providers/      # (M1) provider interface + plaid, manual, (later) simplefin adapters
 docs/
 docker/
   Dockerfile
@@ -117,11 +117,11 @@ interface FinancialProvider {
 
 ## 5. Jobs (pg-boss)
 
-| Job | Schedule | Notes |
-|---|---|---|
-| `sync-connection` | Enqueued per connection by `daily-sync`, and on webhook or manual refresh | Idempotent. Upserts accounts and today's snapshot. Retries with backoff. |
-| `daily-sync` | Cron, default `0 6 * * *` in the household's timezone (configurable) | Fans out to `sync-connection`. |
-| `carry-forward` | Inside `daily-sync` | Manual accounts get a snapshot each day with their last value, so the history stays continuous. |
+| Job               | Schedule                                                                  | Notes                                                                                           |
+| ----------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `sync-connection` | Enqueued per connection by `daily-sync`, and on webhook or manual refresh | Idempotent. Upserts accounts and today's snapshot. Retries with backoff.                        |
+| `daily-sync`      | Cron, default `0 6 * * *` in the household's timezone (configurable)      | Fans out to `sync-connection`.                                                                  |
+| `carry-forward`   | Inside `daily-sync`                                                       | Manual accounts get a snapshot each day with their last value, so the history stays continuous. |
 
 ## 6. Security
 
@@ -158,15 +158,15 @@ pnpm dev                    # api :3000, web :5173 (proxied)
 
 ## 9. Decision Log
 
-| # | Date | Decision | Alternatives considered |
-|---|---|---|---|
-| 1 | 2026-11-29 | TypeScript monorepo (pnpm) | Go or Rust backend: rejected because of the owner's familiarity with TS and sharing code with mobile |
-| 2 | 2026-11-29 | PostgreSQL for self-hosted and hosted | SQLite: simpler locally, but would need a migration for the hosted version |
-| 3 | 2026-11-29 | Hono API + React SPA, not Next.js | Next.js: SSR adds little to an authenticated app and couples the API to the web app, which mobile then has to work around |
-| 4 | 2026-11-29 | Per-account visibility with ownership shares | Fully transparent household; fully private with opt-in |
-| 5 | 2026-11-29 | pg-boss for jobs | BullMQ + Redis: an extra service to run |
-| 6 | 2026-11-29 | Provider interface; Plaid + manual in M1, SimpleFIN next | Plaid only |
-| 7 | 2026-11-29 | Daily balance snapshots from the connection date for history | Current balances only |
-| 8 | 2026-11-29 | License AGPL-3.0 | MIT: would let closed hosted forks compete with the official hosted version |
-| 9 | 2026-11-29 | Users can belong to many households; one active household per session (maps to the Better Auth organization plugin's active organization) | One household per user: simpler, but unrealistic for helping family members |
-| 10 | 2026-11-29 | Vite SPA + Hono API rather than TanStack Start | Start: nice developer experience, but mobile and webhooks still need a plain HTTP API, SSR adds little behind a login, and jobs need a long-running worker. Revisit if a single deployable becomes important; the web app already uses TanStack Router and Query. |
+| #   | Date       | Decision                                                                                                                                                                                                                         | Alternatives considered                                                                                                                                                                                                                                           |
+| --- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 2026-11-29 | TypeScript monorepo (pnpm)                                                                                                                                                                                                       | Go or Rust backend: rejected because of the owner's familiarity with TS and sharing code with mobile                                                                                                                                                              |
+| 2   | 2026-11-29 | PostgreSQL for self-hosted and hosted                                                                                                                                                                                            | SQLite: simpler locally, but would need a migration for the hosted version                                                                                                                                                                                        |
+| 3   | 2026-11-29 | Hono API + React SPA, not Next.js                                                                                                                                                                                                | Next.js: SSR adds little to an authenticated app and couples the API to the web app, which mobile then has to work around                                                                                                                                         |
+| 4   | 2026-11-29 | Per-account visibility with ownership shares                                                                                                                                                                                     | Fully transparent household; fully private with opt-in                                                                                                                                                                                                            |
+| 5   | 2026-11-29 | pg-boss for jobs                                                                                                                                                                                                                 | BullMQ + Redis: an extra service to run                                                                                                                                                                                                                           |
+| 6   | 2026-11-29 | Provider interface; Plaid + manual in M1, SimpleFIN next                                                                                                                                                                         | Plaid only                                                                                                                                                                                                                                                        |
+| 7   | 2026-11-29 | Daily balance snapshots from the connection date for history                                                                                                                                                                     | Current balances only                                                                                                                                                                                                                                             |
+| 8   | 2026-11-29 | License AGPL-3.0                                                                                                                                                                                                                 | MIT: would let closed hosted forks compete with the official hosted version                                                                                                                                                                                       |
+| 9   | 2026-11-29 | Users can belong to many households; one active household per session, stored as `session.active_household_id`. Own `household` tables rather than the Better Auth organization plugin, for full control of the household model. | One household per user: simpler, but unrealistic for helping family members                                                                                                                                                                                       |
+| 10  | 2026-11-29 | Vite SPA + Hono API rather than TanStack Start                                                                                                                                                                                   | Start: nice developer experience, but mobile and webhooks still need a plain HTTP API, SSR adds little behind a login, and jobs need a long-running worker. Revisit if a single deployable becomes important; the web app already uses TanStack Router and Query. |

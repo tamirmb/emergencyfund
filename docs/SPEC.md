@@ -16,7 +16,7 @@ The experience should feel calm and delightful: fast, clear, and kind. It should
 
 ## 2. Principles
 
-1. **Household-native.** Every feature works for one person and for a couple. Views are scoped to *Me*, *Partner*, or *Household*.
+1. **Household-native.** Every feature works for one person and for a couple. Views are scoped to _Me_, _Partner_, or _Household_.
 2. **Privacy is per account and set by its owner.** Sharing is explicit, easy to see, and reversible.
 3. **Your data, your server.** You can run it fully self-hosted. There is no telemetry by default and no vendor lock-in. Export everything.
 4. **Provider-agnostic.** Plaid is the first data provider, but it is never assumed. Manual accounts are always supported.
@@ -26,31 +26,31 @@ The experience should feel calm and delightful: fast, clear, and kind. It should
 ## 3. Personas
 
 - **Solo user:** one person who connects their own accounts and wants net worth, budgets, and goals.
-- **Couple, partially merged:** two personal accounts, one joint checking account, one joint credit card, separate 401ks, and maybe a shared brokerage. Each partner wants their own view plus a combined one. *This is the primary design target.*
+- **Couple, partially merged:** two personal accounts, one joint checking account, one joint credit card, separate 401ks, and maybe a shared brokerage. Each partner wants their own view plus a combined one. _This is the primary design target._
 - **Self-hoster / tinkerer:** runs it on a home server or a cheap VPS and cares about setup taking under 10 minutes.
 
 ## 4. Core Concepts
 
-| Concept | Description |
-|---|---|
-| **User** | A person who logs in. |
-| **Household** | A group of 1 or more members (usually 1 or 2) that owns connections and accounts. A user can create and belong to **any number of households** (for example, their own plus a parent's). Most users will have exactly one, so the UI optimizes for that case. |
-| **Active household** | The household the user is currently viewing. It's stored on the session, and all data is scoped to it. A household switcher appears only when the user belongs to more than one. |
-| **Member** | A user's membership in one household, with a role, display name, color, and avatar. The same user can have a different display name and role in each household. |
-| **Connection** | A link to a data provider at one institution (a Plaid Item, a SimpleFIN account set, or "manual"). Created by one member. |
-| **Account** | A single financial account: checking, savings, credit card, loan, brokerage, retirement, property, or other. It belongs to one connection. |
-| **Ownership** | Each account has 1 or more owning members with a share (default: 100% for a sole owner, an even split for joint owners). Individual net worth uses these shares. |
-| **Visibility** | Set by the account's owner(s) and applies to non-owners in the household. See below. |
-| **Balance snapshot** | One balance per account per day. This is the source of net-worth history. |
+| Concept              | Description                                                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **User**             | A person who logs in.                                                                                                                                                                                                                                         |
+| **Household**        | A group of 1 or more members (usually 1 or 2) that owns connections and accounts. A user can create and belong to **any number of households** (for example, their own plus a parent's). Most users will have exactly one, so the UI optimizes for that case. |
+| **Active household** | The household the user is currently viewing. It's stored on the session, and all data is scoped to it. A household switcher appears only when the user belongs to more than one.                                                                              |
+| **Member**           | A user's membership in one household, with a role, display name, color, and avatar. The same user can have a different display name and role in each household.                                                                                               |
+| **Connection**       | A link to a data provider at one institution (a Plaid Item, a SimpleFIN account set, or "manual"). Created by one member.                                                                                                                                     |
+| **Account**          | A single financial account: checking, savings, credit card, loan, brokerage, retirement, property, or other. It belongs to one connection.                                                                                                                    |
+| **Ownership**        | Each account has 1 or more owning members with a share (default: 100% for a sole owner, an even split for joint owners). Individual net worth uses these shares.                                                                                              |
+| **Visibility**       | Set by the account's owner(s) and applies to non-owners in the household. See below.                                                                                                                                                                          |
+| **Balance snapshot** | One balance per account per day. This is the source of net-worth history.                                                                                                                                                                                     |
 
 ### Visibility levels (per account, for non-owners)
 
-| Level | What the partner sees | Counts in the partner's Household total? |
-|---|---|---|
-| `private` | Nothing | No |
-| `summary` | Folded into a single "Alex's other accounts" line | Yes |
-| `balance` | Account name, institution, and balance (the default) | Yes |
-| `full` | Balance plus transactions (applies from M2 on) | Yes |
+| Level     | What the partner sees                                | Counts in the partner's Household total? |
+| --------- | ---------------------------------------------------- | ---------------------------------------- |
+| `private` | Nothing                                              | No                                       |
+| `summary` | Folded into a single "Alex's other accounts" line    | Yes                                      |
+| `balance` | Account name, institution, and balance (the default) | Yes                                      |
+| `full`    | Balance plus transactions (applies from M2 on)       | Yes                                      |
 
 Joint accounts (2 or more owners) are always `full` for all of their owners. Because `private` accounts are excluded,
 the Household total can differ between partners. The UI must say so honestly ("Excludes 1 private account").
@@ -68,7 +68,7 @@ the Household total can differ between partners. The UI must say so honestly ("E
 
 ## 6. Milestone 1: Net Worth Overview (detailed)
 
-**Goal:** a household of one or two people can sign up, connect their banks via Plaid, add manual assets, and see current and historical net worth as *Me*, *Partner*, or *Household*.
+**Goal:** a household of one or two people can sign up, connect their banks via Plaid, add manual assets, and see current and historical net worth as _Me_, _Partner_, or _Household_.
 
 ### User stories
 
@@ -79,7 +79,7 @@ the Household total can differ between partners. The UI must say so honestly ("E
   - Accounts and connections belong to exactly one household. The same real-world account can't be linked into two households in v1.
 - **Connecting accounts**
   - As a member, I connect an institution through Plaid Link. Accounts appear with their balances within seconds.
-  - On connection, I am asked for each account: *Who owns this?* (me, partner, or joint with a share) and *What can my partner see?* Smart defaults keep this to one tap.
+  - On connection, I am asked for each account: _Who owns this?_ (me, partner, or joint with a share) and _What can my partner see?_ Smart defaults keep this to one tap.
   - As a member, I add a manual account (house, car, a 401k Plaid can't reach, cash) with a value, and can update the value later.
   - As a member, I see the connection health (last synced, needs re-auth) and can fix it with one click through Plaid update mode.
   - As a member, I can hide an account or exclude it from net worth (for example, a business account).
@@ -107,13 +107,13 @@ mobile apps, linking one account into several households, cross-household rollup
 
 ## 7. Data Providers
 
-| Provider | Coverage | Cost to a self-hoster | Plan |
-|---|---|---|---|
-| **Plaid** | Broad US/CA coverage, including investments and liabilities | Sandbox is free. New teams get a free **Trial** of 10 production Items (1 Item = 1 institution login). Beyond that, paid plans. | M1 |
-| **Manual** | Anything | Free | M1 |
-| **SimpleFIN Bridge** | US/CA, read-only balances and transactions | User pays SimpleFIN directly (about $1.50/month or $15/year, to be verified) | M2 candidate. Cheapest path for self-hosters. |
-| CSV/OFX import | Anything | Free | M2 |
-| GoCardless Bank Account Data, Teller, others | EU/UK, US | Varies | Later, through the same provider interface |
+| Provider                                     | Coverage                                                    | Cost to a self-hoster                                                                                                           | Plan                                          |
+| -------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Plaid**                                    | Broad US/CA coverage, including investments and liabilities | Sandbox is free. New teams get a free **Trial** of 10 production Items (1 Item = 1 institution login). Beyond that, paid plans. | M1                                            |
+| **Manual**                                   | Anything                                                    | Free                                                                                                                            | M1                                            |
+| **SimpleFIN Bridge**                         | US/CA, read-only balances and transactions                  | User pays SimpleFIN directly (about $1.50/month or $15/year, to be verified)                                                    | M2 candidate. Cheapest path for self-hosters. |
+| CSV/OFX import                               | Anything                                                    | Free                                                                                                                            | M2                                            |
+| GoCardless Bank Account Data, Teller, others | EU/UK, US                                                   | Varies                                                                                                                          | Later, through the same provider interface    |
 
 Each self-hoster brings their own provider credentials in `.env`. The future hosted version would use project-owned Plaid credentials.
 
@@ -128,10 +128,12 @@ Each self-hoster brings their own provider credentials in `.env`. The future hos
 ## 9. Decisions & Open Questions
 
 **Decided**
+
 - Name: **EmergencyFund**.
 - License: **AGPL-3.0**. Anyone who runs a modified version as a network service must publish their source.
 - Users can create and belong to multiple households. One household is active per session.
 - Budgeting style: deferred until after M1.
 
 **Open**
+
 - None blocking M1.
