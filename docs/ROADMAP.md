@@ -12,15 +12,15 @@
 
 ## M1: Net Worth Overview
 
-- [ ] Drizzle schema and migrations for connections, accounts, ownership, visibility, and snapshots
-- [ ] Plaid Link flow (sandbox), token encryption, account import
+- [x] Drizzle schema and migrations for connections, accounts, ownership, visibility, and snapshots
+- [x] Plaid Link flow (sandbox), token encryption, account import
 - [ ] Ownership and visibility step after connecting
 - [ ] Manual accounts (create, update value)
-- [ ] pg-boss daily sync and snapshot upsert; "Refresh now"
-- [ ] Re-auth (update mode) and connection health UI
-- [ ] Net-worth math in `packages/shared` with full unit tests
-- [ ] Dashboard: scope switcher (Me / Partner / Household), headline and delta, history chart, breakdown, per-member split
-- [ ] Authorization tests for household isolation
+- [ ] pg-boss daily sync (snapshot upsert and rate-limited "Refresh now" are done)
+- [x] Re-auth (update mode) and connection health UI
+- [x] Net-worth math in `packages/shared` with full unit tests
+- [ ] Dashboard: history chart and period delta (scope switcher, headline, breakdown, and per-member split are done)
+- [x] Authorization tests for household isolation
 - [ ] E2E happy path (Playwright) for a two-person household on Plaid Sandbox
 
 ## Later (not yet planned)

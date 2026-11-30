@@ -50,3 +50,6 @@ Tests need Postgres running (`pnpm db:up`). They connect with `TEST_DATABASE_ADM
 
 - Better Auth runs `user.create.after` hooks only after the sign-up transaction commits. The first household is created in the `session.create.before` hook instead (`ensureDefaultHousehold`).
 - pnpm build scripts must be allowed in `pnpm-workspace.yaml` (`allowBuilds`).
+- The Plaid SDK (v51+) is the new resource-based client (`client.accounts.get(...)`), not `PlaidApi` from older docs. Only `packages/providers/src/plaid/provider.ts` may import it.
+- API tests use a fake `LinkProvider`. Run `pnpm --filter @emergencyfund/providers plaid:smoke` to check the adapter against the real Plaid Sandbox.
+- Money crosses the API as decimal strings (`minorSchema`), since JSON has no bigint.

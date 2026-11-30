@@ -1,0 +1,23 @@
+{
+  "name": "@emergencyfund/providers",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "plaid:smoke": "tsx --env-file-if-exists=../../.env src/plaid/sandbox-smoke.ts"
+  },
+  "dependencies": {
+    "@emergencyfund/shared": "workspace:*",
+    "plaid": "^52.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

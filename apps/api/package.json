@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@emergencyfund/db": "workspace:*",
+    "@emergencyfund/providers": "workspace:*",
     "@emergencyfund/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "better-auth": "^1.7.29",
