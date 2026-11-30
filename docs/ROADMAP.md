@@ -21,7 +21,8 @@ Anything after M2 is a rough direction.
 - [x] Bank-redirect (OAuth) institutions in Plaid Link
 - [x] Disconnect a connection (removes the Plaid Item, which stops its monthly billing)
 - [x] Daily scheduled sync (pg-boss) so balance history builds up
-- [ ] Net-worth history chart and change over a period
+- [x] Net-worth history chart and change over a period (dev seed script for sandbox data)
+- [ ] Rebuild past balances from Plaid transactions, so history starts on the day a bank is connected
 - [ ] Manual accounts (property, vehicles, accounts Plaid can't reach)
 - [ ] Hide an account or exclude it from net worth
 - [ ] Dashboard UI redesign (maintainer-led)

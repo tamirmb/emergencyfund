@@ -113,6 +113,17 @@ interface FinancialProvider {
 - Webhooks need a public HTTPS URL. Self-hosters on localhost rely on the scheduled sync. Webhooks are enabled only when `PUBLIC_URL` is set.
 - Environments: `PLAID_ENV=sandbox|production`. Sandbox is free and the default.
 
+### Net-worth history
+
+`GET /api/net-worth/history?range=1M|3M|6M|1Y|ALL` builds one point per calendar day (in `SYNC_TIMEZONE`) with
+`buildHistory` in `packages/shared`: each visible account counts from its first snapshot, and its last balance carries
+forward over days without one. The latest snapshot before the range seeds the first day. The series starts at the
+earliest snapshot when that is later than the range.
+
+For development, `pnpm --filter @emergencyfund/api seed:history` generates plausible past balances per account type
+(`source = "backfill"`), anchored on each account's oldest synced balance. It never overwrites real snapshots, is
+deterministic per account, and refuses to run with `PLAID_ENV=production`.
+
 ## 5. Jobs (pg-boss)
 
 pg-boss runs inside the API process (disable with `JOBS_ENABLED=false`) and keeps its tables in the `pgboss` schema of

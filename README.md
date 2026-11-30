@@ -26,6 +26,7 @@ Requires Node 22, pnpm, and Docker (Postgres runs in the compose `db` service).
 pnpm install
 cp .env.example .env   # set BETTER_AUTH_SECRET
 pnpm dev               # starts the db container, then api + web at http://localhost:5173
+pnpm --filter @emergencyfund/api seed:history   # optional: sample history for sandbox accounts
 pnpm test
 ```
 
