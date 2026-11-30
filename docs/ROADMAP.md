@@ -1,27 +1,38 @@
 # Roadmap
 
-**Current focus: M0 + M1 only.** Anything after M1 is a rough direction and will be planned after M1 ships.
+**Current focus: individual finance tracking (M1).** Shared finances (M2) build on the household model that already exists.
+Anything after M2 is a rough direction.
 
 ## M0: Foundations
 
-- [x] pnpm monorepo scaffold (`apps/api`, `apps/web`, `packages/shared`, `packages/db`)
+- [x] pnpm monorepo scaffold (`apps/api`, `apps/web`, `packages/shared`, `packages/db`, `packages/providers`)
 - [x] Biome, Vitest, CI (lint, typecheck, test, build)
 - [x] Docker image, `docker-compose.yml`, `.env.example`
 - [x] Better Auth (email + password); a household is created on signup
-- [ ] Multiple households: create, switch (active household on the session), partner invite (new or existing user)
 
-## M1: Net Worth Overview
+## M1: Individual Net Worth
 
-- [x] Drizzle schema and migrations for connections, accounts, ownership, visibility, and snapshots
-- [x] Plaid Link flow (sandbox), token encryption, account import
-- [ ] Ownership and visibility step after connecting
-- [ ] Manual accounts (create, update value)
-- [ ] pg-boss daily sync (snapshot upsert and rate-limited "Refresh now" are done)
-- [x] Re-auth (update mode) and connection health UI
-- [x] Net-worth math in `packages/shared` with full unit tests
-- [ ] Dashboard: history chart and period delta (scope switcher, headline, breakdown, and per-member split are done)
+- [x] Schema and migrations for connections, accounts, ownership, visibility, and snapshots
+- [x] Plaid Link flow, token encryption, account import
+- [x] Net-worth math in `packages/shared` with unit tests
+- [x] Re-auth (update mode) and connection health
+- [x] Rate-limited "Refresh balances"
 - [x] Authorization tests for household isolation
-- [ ] E2E happy path (Playwright) for a two-person household on Plaid Sandbox
+- [ ] Bank-redirect (OAuth) institutions in Plaid Link
+- [ ] Disconnect a connection (removes the Plaid Item, which stops its monthly billing)
+- [ ] Daily scheduled sync (pg-boss) so balance history builds up
+- [ ] Net-worth history chart and change over a period
+- [ ] Manual accounts (property, vehicles, accounts Plaid can't reach)
+- [ ] Hide an account or exclude it from net worth
+- [ ] Dashboard UI redesign (maintainer-led)
+
+## M2: Shared Finances
+
+- [ ] Partner invites (new or existing user) and household switcher
+- [ ] Ownership editing (joint accounts, share percentages)
+- [ ] Visibility editing (private, summary, balance, full)
+- [ ] Partner and Household scopes in the UI, per-member split
+- [ ] E2E happy path for a two-person household
 
 ## Later (not yet planned)
 

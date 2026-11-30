@@ -2,7 +2,7 @@
 
 > Status: draft v0.2 (2026-11-29). Product name: **EmergencyFund**. License: **AGPL-3.0**.
 >
-> **Current focus: Milestone 1 (Net Worth Overview) only.** Everything else in this spec is direction, not commitment.
+> **Current focus: individual finance tracking (M1).** Shared finances between partners come next (M2), built on the household model that already exists. Everything else in this spec is direction, not commitment.
 
 ## 1. Vision
 
@@ -66,9 +66,11 @@ the Household total can differ between partners. The UI must say so honestly ("E
 7. **Notifications:** email, web push, and later mobile push.
 8. **Mobile apps:** iOS and Android for each partner (hosted era).
 
-## 6. Milestone 1: Net Worth Overview (detailed)
+## 6. Net Worth Overview (detailed)
 
 **Goal:** a household of one or two people can sign up, connect their banks via Plaid, add manual assets, and see current and historical net worth as _Me_, _Partner_, or _Household_.
+
+**Delivery order:** M1 delivers this for **one person**: connecting, disconnecting, daily history, and manual accounts. M2 (shared finances) adds the partner stories below: invites, household switching, ownership and visibility editing, and the Partner and Household scopes. The data model, ownership math, and visibility filtering already support two members, so M2 is mostly invites and UI.
 
 ### User stories
 
