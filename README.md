@@ -20,13 +20,12 @@ A self-hostable, open-source personal finance app built for **households**: one 
 
 ## Development
 
-Requires Node 22, pnpm, and Postgres 16 (local, or `docker compose up -d db`).
+Requires Node 22, pnpm, and Docker (Postgres runs in the compose `db` service).
 
 ```bash
 pnpm install
-cp .env.example .env   # set DATABASE_URL and BETTER_AUTH_SECRET
-pnpm db:migrate
-pnpm dev               # http://localhost:5173
+cp .env.example .env   # set BETTER_AUTH_SECRET
+pnpm dev               # starts the db container, then api + web at http://localhost:5173
 pnpm test
 ```
 

@@ -34,7 +34,8 @@ Better Auth, pg-boss jobs, Zod schemas in `packages/shared`, Tailwind + shadcn/u
 ## Commands
 
 ```bash
-pnpm dev           # api on :3000 (tsx watch) + web on :5173 (Vite, proxies /api)
+pnpm dev           # starts the compose db, then api on :3000 (tsx watch) + web on :5173 (Vite, proxies /api)
+pnpm db:up         # start only the Postgres container (pnpm db:down to stop it)
 pnpm test          # vitest; api tests create a throwaway database per file
 pnpm lint          # biome check (pnpm format to fix)
 pnpm typecheck
@@ -43,7 +44,7 @@ pnpm db:generate   # drizzle-kit migration from packages/db/src/schema.ts
 pnpm db:migrate    # apply migrations (the api also migrates on boot)
 ```
 
-Tests need a Postgres the current user can create databases on. Set `TEST_DATABASE_ADMIN_URL` (default `postgres://localhost:5432/postgres`).
+Tests need Postgres running (`pnpm db:up`). They connect with `TEST_DATABASE_ADMIN_URL`, which defaults to the compose `db` service (`postgres://emergencyfund:emergencyfund@localhost:5432/postgres`). The compose `app` service also binds :3000, so stop it (`docker compose stop app`) before `pnpm dev`.
 
 ## Gotchas
 

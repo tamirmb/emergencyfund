@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { createDb, runMigrations } from "@emergencyfund/db";
 import pg from "pg";
 
-const adminUrl = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://localhost:5432/postgres";
+/** Admin connection used to create and drop test databases. Defaults to the docker compose `db` service. */
+const adminUrl =
+  process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://emergencyfund:emergencyfund@localhost:5432/postgres";
 
 /**
  * Create a uniquely named, migrated database so test files can run in parallel.
