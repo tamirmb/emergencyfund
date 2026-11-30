@@ -19,7 +19,12 @@ const auth = createAuth({
 });
 const plaid =
   env.PLAID_CLIENT_ID && env.PLAID_SECRET
-    ? createPlaidProvider({ clientId: env.PLAID_CLIENT_ID, secret: env.PLAID_SECRET, env: env.PLAID_ENV })
+    ? createPlaidProvider({
+        clientId: env.PLAID_CLIENT_ID,
+        secret: env.PLAID_SECRET,
+        env: env.PLAID_ENV,
+        redirectUri: env.PLAID_REDIRECT_URI,
+      })
     : undefined;
 if (!plaid) console.warn("PLAID_CLIENT_ID / PLAID_SECRET not set: bank connections are disabled");
 

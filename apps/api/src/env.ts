@@ -16,6 +16,15 @@ const envSchema = z.object({
   PLAID_CLIENT_ID: z.string().optional(),
   PLAID_SECRET: z.string().optional(),
   PLAID_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  /** OAuth redirect registered in the Plaid Dashboard, for example http://localhost:5173/oauth. HTTPS except on localhost. */
+  PLAID_REDIRECT_URI: z
+    .string()
+    .url()
+    .refine((value) => {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.hostname === "localhost";
+    }, "PLAID_REDIRECT_URI must use https (http is only allowed for localhost)")
+    .optional(),
   /** When set, the API also serves the built web app from this directory. */
   WEB_DIST_DIR: z.string().optional(),
 });

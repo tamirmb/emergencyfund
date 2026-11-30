@@ -16,6 +16,7 @@ const REFRESH_COOLDOWN_MS = 60_000;
  * - POST /plaid/exchange: store a new connection from Link's public token and run the first sync
  * - POST /:id/link-token: token for Plaid Link update mode (repair a connection that needs re-auth)
  * - POST /sync: refresh all of the household's connections
+ * - DELETE /:id: revoke the connection at the provider, then delete it with its accounts and balance history
  */
 export function connectionRoutes(auth: Auth, deps: SyncDeps) {
   const { db, plaid, cipher } = deps;
@@ -73,6 +74,27 @@ export function connectionRoutes(auth: Auth, deps: SyncDeps) {
         accessToken: cipher.decrypt(conn.accessTokenEnc),
       });
       return c.json({ linkToken });
+    })
+    .delete("/:id", async (c) => {
+      const conn = await findConnection(c.var.householdId, c.req.param("id"));
+      if (!conn) return c.json({ error: "not_found" }, 404);
+
+      const [member] = await db
+        .select({ role: schema.householdMember.role })
+        .from(schema.householdMember)
+        .where(eq(schema.householdMember.id, c.var.memberId));
+      if (conn.createdByMemberId !== c.var.memberId && member?.role !== "owner") {
+        return c.json({ error: "forbidden" }, 403);
+      }
+
+      // Revoke first so billing stops. If the provider call fails, keep the row so the user can retry.
+      if (conn.provider === "plaid" && conn.accessTokenEnc) {
+        if (!plaid) return c.json({ error: "plaid_not_configured" }, 503);
+        await plaid.removeItem(cipher.decrypt(conn.accessTokenEnc));
+      }
+      // Accounts, ownership, and snapshots cascade.
+      await db.delete(schema.connection).where(eq(schema.connection.id, conn.id));
+      return c.json({ deleted: true });
     })
     .post("/sync", async (c) => {
       const connections = await db
