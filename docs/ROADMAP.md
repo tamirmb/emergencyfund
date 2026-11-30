@@ -18,8 +18,8 @@ Anything after M2 is a rough direction.
 - [x] Re-auth (update mode) and connection health
 - [x] Rate-limited "Refresh balances"
 - [x] Authorization tests for household isolation
-- [ ] Bank-redirect (OAuth) institutions in Plaid Link
-- [ ] Disconnect a connection (removes the Plaid Item, which stops its monthly billing)
+- [x] Bank-redirect (OAuth) institutions in Plaid Link
+- [x] Disconnect a connection (removes the Plaid Item, which stops its monthly billing)
 - [ ] Daily scheduled sync (pg-boss) so balance history builds up
 - [ ] Net-worth history chart and change over a period
 - [ ] Manual accounts (property, vehicles, accounts Plaid can't reach)
