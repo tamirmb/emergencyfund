@@ -53,3 +53,5 @@ Tests need Postgres running (`pnpm db:up`). They connect with `TEST_DATABASE_ADM
 - The Plaid SDK (v51+) is the new resource-based client (`client.accounts.get(...)`), not `PlaidApi` from older docs. Only `packages/providers/src/plaid/provider.ts` may import it.
 - API tests use a fake `LinkProvider`. Run `pnpm --filter @emergencyfund/providers plaid:smoke` to check the adapter against the real Plaid Sandbox.
 - Money crosses the API as decimal strings (`minorSchema`), since JSON has no bigint.
+- Background jobs use pg-boss 12 (`apps/api/src/jobs`). Its API differs from older docs: `boss.work` handlers receive an array of jobs, and `schedule` takes `{ tz, missed }`.
+- `packages/db` depends on `@opentelemetry/api` only so drizzle-orm resolves to one peer variant across workspaces (pg-boss pulls it in). Removing it causes duplicate-drizzle type errors.
