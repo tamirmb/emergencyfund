@@ -25,6 +25,25 @@ const envSchema = z.object({
       return url.protocol === "https:" || url.hostname === "localhost";
     }, "PLAID_REDIRECT_URI must use https (http is only allowed for localhost)")
     .optional(),
+  /** Run background jobs (daily sync) in this process. */
+  JOBS_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  /** When the daily balance sync runs, as a cron expression in SYNC_TIMEZONE. */
+  SYNC_CRON: z.string().default("0 6 * * *"),
+  /** IANA time zone for the daily sync and for which day a balance snapshot belongs to. */
+  SYNC_TIMEZONE: z
+    .string()
+    .default("UTC")
+    .refine((value) => {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "SYNC_TIMEZONE must be an IANA time zone such as America/New_York"),
   /** When set, the API also serves the built web app from this directory. */
   WEB_DIST_DIR: z.string().optional(),
 });

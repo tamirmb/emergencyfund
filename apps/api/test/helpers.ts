@@ -1,5 +1,5 @@
 import type { Database } from "@emergencyfund/db";
-import type { LinkProvider } from "@emergencyfund/providers";
+import { type FetchAccountsResult, type LinkProvider, ProviderError } from "@emergencyfund/providers";
 import { expect } from "vitest";
 import { createApp } from "../src/app.js";
 import { createAuth } from "../src/auth.js";
@@ -38,3 +38,76 @@ export function buildTestApp(db: Database, plaid?: LinkProvider) {
 
   return { app, cipher, signUp, call };
 }
+
+/** In-memory Plaid stand-in. Public token "public-<name>" exchanges to access token "access-<name>". */
+export function createFakePlaid() {
+  const items = new Map<string, FetchAccountsResult | ProviderError>();
+  const removed: string[] = [];
+  let removeError: ProviderError | null = null;
+  const provider: LinkProvider = {
+    id: "plaid",
+    async createLinkToken({ accessToken }) {
+      return accessToken ? `link-update-${accessToken}` : "link-new";
+    },
+    async exchangePublicToken(publicToken) {
+      const name = publicToken.replace("public-", "");
+      return { itemId: `item-${name}-${crypto.randomUUID()}`, accessToken: `access-${name}` };
+    },
+    async fetchAccounts(accessToken) {
+      const result = items.get(accessToken);
+      if (!result) throw new ProviderError("unknown", "ITEM_NOT_FOUND", "no such item");
+      if (result instanceof ProviderError) throw result;
+      return result;
+    },
+    async removeItem(accessToken) {
+      if (removeError) throw removeError;
+      removed.push(accessToken);
+    },
+  };
+  return {
+    provider,
+    items,
+    removed,
+    failRemovalWith(error: ProviderError | null) {
+      removeError = error;
+    },
+  };
+}
+
+const usd = { currency: "USD", officialName: null, availableMinor: null, limitMinor: null } as const;
+export const alexBank: FetchAccountsResult = {
+  institutionId: "ins_1",
+  institutionName: "First Platypus Bank",
+  accounts: [
+    {
+      ...usd,
+      providerAccountId: "chk",
+      name: "Checking",
+      mask: "1111",
+      type: "cash",
+      subtype: "checking",
+      classification: "asset",
+      balanceMinor: 100_000n,
+    },
+    {
+      ...usd,
+      providerAccountId: "cc",
+      name: "Card",
+      mask: "2222",
+      type: "credit",
+      subtype: "credit card",
+      classification: "liability",
+      balanceMinor: 25_000n,
+    },
+    {
+      ...usd,
+      providerAccountId: "401k",
+      name: "401k",
+      mask: "3333",
+      type: "retirement",
+      subtype: "401k",
+      classification: "asset",
+      balanceMinor: 500_000n,
+    },
+  ],
+};

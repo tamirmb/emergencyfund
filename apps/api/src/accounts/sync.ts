@@ -8,13 +8,19 @@ export interface SyncDeps {
   db: Database;
   plaid?: LinkProvider;
   cipher: SecretCipher;
+  /** IANA time zone that decides which calendar day a snapshot belongs to. Defaults to UTC. */
+  timeZone?: string;
 }
 
 export type SyncResult = { status: "active" } | { status: "needs_reauth" | "error"; errorCode: string | null };
 
-/** UTC calendar date. Household time zones come with the scheduled sync. */
-export function snapshotDate(now: Date): string {
-  return now.toISOString().slice(0, 10);
+/**
+ * Calendar date (YYYY-MM-DD) of an instant in a time zone. One snapshot per account per such date.
+ * @param timeZone IANA zone, for example "America/Los_Angeles". Defaults to UTC.
+ */
+export function snapshotDate(now: Date, timeZone = "UTC"): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 /**
@@ -95,7 +101,7 @@ export async function syncConnection(deps: SyncDeps, connectionId: string, now =
         return [
           {
             accountId,
-            asOf: snapshotDate(now),
+            asOf: snapshotDate(now, deps.timeZone),
             balanceMinor: account.balanceMinor,
             availableMinor: account.availableMinor,
             limitMinor: account.limitMinor,
