@@ -115,11 +115,16 @@ interface FinancialProvider {
 
 ## 5. Jobs (pg-boss)
 
-| Job               | Schedule                                                                  | Notes                                                                                           |
-| ----------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `sync-connection` | Enqueued per connection by `daily-sync`, and on webhook or manual refresh | Idempotent. Upserts accounts and today's snapshot. Retries with backoff.                        |
-| `daily-sync`      | Cron, default `0 6 * * *` in the household's timezone (configurable)      | Fans out to `sync-connection`.                                                                  |
-| `carry-forward`   | Inside `daily-sync`                                                       | Manual accounts get a snapshot each day with their last value, so the history stays continuous. |
+pg-boss runs inside the API process (disable with `JOBS_ENABLED=false`) and keeps its tables in the `pgboss` schema of
+the app database. Logic lives in `apps/api/src/jobs/daily-sync.ts`; `register.ts` only wires queues and workers.
+
+| Queue             | Trigger                                                                                          | Notes                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daily-sync`      | Cron `SYNC_CRON` (default `0 6 * * *`) in `SYNC_TIMEZONE` (default `UTC`), with `missed: "once"` | Enqueues `sync-connection` for every Plaid connection not yet synced today, skipping `needs_reauth` and `disconnected`. A run missed while the server was off is sent once on the next start. Re-running is a no-op. |
+| `sync-connection` | Enqueued by `daily-sync`, singleton key `<connectionId>:<date>`                                  | Runs `syncConnection`. Retries 3 times with backoff on provider errors; re-auth and deleted connections do not retry.                                                                                                |
+
+Snapshot dates are calendar days in `SYNC_TIMEZONE`, so manual refreshes and scheduled syncs on the same local day
+update one row. Manual accounts will need a carry-forward step here once they exist.
 
 ## 6. Security
 

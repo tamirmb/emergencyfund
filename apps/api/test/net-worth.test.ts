@@ -1,84 +1,11 @@
 import { type Database, schema } from "@emergencyfund/db";
-import { type FetchAccountsResult, type LinkProvider, ProviderError } from "@emergencyfund/providers";
+import { ProviderError } from "@emergencyfund/providers";
 import { meResponseSchema, netWorthResponseSchema } from "@emergencyfund/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { syncConnection } from "../src/accounts/sync.js";
-import { buildTestApp } from "./helpers.js";
+import { alexBank, buildTestApp, createFakePlaid } from "./helpers.js";
 import { createTestDatabase } from "./test-db.js";
-
-/** In-memory Plaid stand-in. Public token "public-<name>" exchanges to access token "access-<name>". */
-function createFakePlaid() {
-  const items = new Map<string, FetchAccountsResult | ProviderError>();
-  const removed: string[] = [];
-  let removeError: ProviderError | null = null;
-  const provider: LinkProvider = {
-    id: "plaid",
-    async createLinkToken({ accessToken }) {
-      return accessToken ? `link-update-${accessToken}` : "link-new";
-    },
-    async exchangePublicToken(publicToken) {
-      const name = publicToken.replace("public-", "");
-      return { itemId: `item-${name}-${crypto.randomUUID()}`, accessToken: `access-${name}` };
-    },
-    async fetchAccounts(accessToken) {
-      const result = items.get(accessToken);
-      if (!result) throw new ProviderError("unknown", "ITEM_NOT_FOUND", "no such item");
-      if (result instanceof ProviderError) throw result;
-      return result;
-    },
-    async removeItem(accessToken) {
-      if (removeError) throw removeError;
-      removed.push(accessToken);
-    },
-  };
-  return {
-    provider,
-    items,
-    removed,
-    failRemovalWith(error: ProviderError | null) {
-      removeError = error;
-    },
-  };
-}
-
-const usd = { currency: "USD", officialName: null, availableMinor: null, limitMinor: null } as const;
-const alexBank: FetchAccountsResult = {
-  institutionId: "ins_1",
-  institutionName: "First Platypus Bank",
-  accounts: [
-    {
-      ...usd,
-      providerAccountId: "chk",
-      name: "Checking",
-      mask: "1111",
-      type: "cash",
-      subtype: "checking",
-      classification: "asset",
-      balanceMinor: 100_000n,
-    },
-    {
-      ...usd,
-      providerAccountId: "cc",
-      name: "Card",
-      mask: "2222",
-      type: "credit",
-      subtype: "credit card",
-      classification: "liability",
-      balanceMinor: 25_000n,
-    },
-    {
-      ...usd,
-      providerAccountId: "401k",
-      name: "401k",
-      mask: "3333",
-      type: "retirement",
-      subtype: "401k",
-      classification: "asset",
-      balanceMinor: 500_000n,
-    },
-  ],
-};
 
 let testDb: Awaited<ReturnType<typeof createTestDatabase>>;
 let db: Database;

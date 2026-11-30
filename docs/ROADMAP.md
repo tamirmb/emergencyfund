@@ -20,7 +20,7 @@ Anything after M2 is a rough direction.
 - [x] Authorization tests for household isolation
 - [x] Bank-redirect (OAuth) institutions in Plaid Link
 - [x] Disconnect a connection (removes the Plaid Item, which stops its monthly billing)
-- [ ] Daily scheduled sync (pg-boss) so balance history builds up
+- [x] Daily scheduled sync (pg-boss) so balance history builds up
 - [ ] Net-worth history chart and change over a period
 - [ ] Manual accounts (property, vehicles, accounts Plaid can't reach)
 - [ ] Hide an account or exclude it from net worth

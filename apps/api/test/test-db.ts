@@ -19,6 +19,8 @@ export async function createTestDatabase() {
   await runMigrations(db);
   return {
     db,
+    /** Connection URL of the test database, for tools that open their own pool (pg-boss). */
+    url: url.toString(),
     async drop() {
       await pool.end();
       await adminQuery(`drop database if exists "${name}" with (force)`);
