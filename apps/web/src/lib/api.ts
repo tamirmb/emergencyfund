@@ -1,7 +1,10 @@
 import {
+  type HistoryRange,
   type MeResponse,
   meResponseSchema,
+  type NetWorthHistoryResponse,
   type NetWorthResponse,
+  netWorthHistoryResponseSchema,
   netWorthResponseSchema,
 } from "@emergencyfund/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -47,3 +50,11 @@ export const netWorthQuery = queryOptions({
   queryKey: ["net-worth"],
   queryFn: async (): Promise<NetWorthResponse> => netWorthResponseSchema.parse(await apiFetch("/api/net-worth")),
 });
+
+/** Keyed under ["net-worth"] so refreshing balances also refreshes history. */
+export const historyQuery = (range: HistoryRange) =>
+  queryOptions({
+    queryKey: ["net-worth", "history", range],
+    queryFn: async (): Promise<NetWorthHistoryResponse> =>
+      netWorthHistoryResponseSchema.parse(await apiFetch(`/api/net-worth/history?range=${range}`)),
+  });

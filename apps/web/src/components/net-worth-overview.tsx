@@ -1,5 +1,6 @@
 import { type AccountType, formatMinor, type NetWorthResponse } from "@emergencyfund/shared";
 import { useState } from "react";
+import { NetWorthHistory } from "./net-worth-history";
 
 const typeLabels: Record<AccountType, string> = {
   cash: "Cash",
@@ -78,6 +79,8 @@ export function NetWorthOverview({ data }: { data: NetWorthResponse }) {
         )}
         <Notices data={data} />
       </section>
+
+      <NetWorthHistory memberId={scope === "household" ? null : scope} />
 
       <section className="space-y-6">
         {groups.map((group) => (
