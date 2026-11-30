@@ -1,6 +1,7 @@
 /** Schemas and types shared by the API and its clients. */
 import { z } from "zod";
 
+export * from "./history.js";
 export * from "./money.js";
 export * from "./net-worth.js";
 
@@ -89,3 +90,20 @@ export const netWorthResponseSchema = z.object({
 export type NetWorthResponse = z.infer<typeof netWorthResponseSchema>;
 
 export const exchangePublicTokenSchema = z.object({ publicToken: z.string().min(1) });
+
+export const historyRangeSchema = z.enum(["1M", "3M", "6M", "1Y", "ALL"]);
+export type HistoryRange = z.infer<typeof historyRangeSchema>;
+
+/** Response of GET /api/net-worth/history. One point per calendar day, oldest first. */
+export const netWorthHistoryResponseSchema = z.object({
+  currency: z.string(),
+  range: historyRangeSchema,
+  points: z.array(
+    z.object({
+      date: z.string(),
+      household: totalsSchema,
+      members: z.record(z.string(), minorSchema),
+    }),
+  ),
+});
+export type NetWorthHistoryResponse = z.infer<typeof netWorthHistoryResponseSchema>;
