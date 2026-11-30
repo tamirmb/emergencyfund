@@ -42,6 +42,7 @@ pnpm typecheck
 pnpm build         # api bundle (esbuild) + web (vite)
 pnpm db:generate   # drizzle-kit migration from packages/db/src/schema.ts
 pnpm db:migrate    # apply migrations (the api also migrates on boot)
+pnpm --filter @emergencyfund/api seed:history   # dev only: fake past balances for the history chart (--clear, --days, --email)
 ```
 
 Tests need Postgres running (`pnpm db:up`). They connect with `TEST_DATABASE_ADMIN_URL`, which defaults to the compose `db` service (`postgres://emergencyfund:emergencyfund@localhost:5432/postgres`). The compose `app` service also binds :3000, so stop it (`docker compose stop app`) before `pnpm dev`.
