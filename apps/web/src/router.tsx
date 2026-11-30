@@ -3,6 +3,7 @@ import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect
 import { meQuery, UnauthorizedError } from "./lib/api";
 import { LoginPage, SignupPage } from "./routes/auth";
 import { DashboardPage } from "./routes/dashboard";
+import { OAuthReturnPage } from "./routes/oauth";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -49,7 +50,9 @@ const appRoute = createRoute({
 
 const dashboardRoute = createRoute({ getParentRoute: () => appRoute, path: "/", component: DashboardPage });
 
-const routeTree = rootRoute.addChildren([loginRoute, signupRoute, appRoute.addChildren([dashboardRoute])]);
+const oauthRoute = createRoute({ getParentRoute: () => appRoute, path: "/oauth", component: OAuthReturnPage });
+
+const routeTree = rootRoute.addChildren([loginRoute, signupRoute, appRoute.addChildren([dashboardRoute, oauthRoute])]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent" });
