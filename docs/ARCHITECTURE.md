@@ -54,21 +54,19 @@ household_invite    id, household_id, email, token_hash, expires_at, accepted_at
 
 connection          id, household_id, created_by_member_id,
                     provider[plaid|manual|simplefin], provider_item_id,
-                    access_token_enc (bytea), institution_id, institution_name,
+                    access_token_enc (text, "v1.<iv>.<tag>.<ct>"), institution_id, institution_name,
                     status[active|needs_reauth|error|disconnected], error_code,
                     last_synced_at, created_at
 
-account             id, household_id, connection_id, provider_account_id,
+financial_account   id, household_id, connection_id, provider_account_id,   -- "account" is Better Auth's table
                     name, official_name, mask, type, subtype,
                     classification[asset|liability], currency,
+                    visibility[private|summary|balance|full] (default balance),
                     is_hidden, include_in_net_worth, created_at
                     UNIQUE(connection_id, provider_account_id)
 
 account_owner       account_id, member_id, share_bps (0-10000)
                     PK(account_id, member_id); shares per account sum to 10000
-
-account_visibility  account_id, level[private|summary|balance|full]
-                    (applies to non-owner members; one row per account in v1)
 
 balance_snapshot    account_id, as_of (date), balance_minor (bigint),
                     available_minor, limit_minor, source[sync|manual|backfill]
