@@ -35,6 +35,8 @@ export interface LinkProvider {
   createLinkToken(input: { clientUserId: string; accessToken?: string }): Promise<string>;
   exchangePublicToken(publicToken: string): Promise<{ itemId: string; accessToken: string }>;
   fetchAccounts(accessToken: string): Promise<FetchAccountsResult>;
+  /** Revoke the connection at the provider. Resolves if it is already gone. */
+  removeItem(accessToken: string): Promise<void>;
 }
 
 export type ProviderErrorCode = "reauth_required" | "rate_limited" | "unknown";

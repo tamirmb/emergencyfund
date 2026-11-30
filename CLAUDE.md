@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Context for AI coding agents working on **EmergencyFund** (AGPL-3.0). Current focus: **M1 Net Worth Overview only**.
+Context for AI coding agents working on **EmergencyFund** (AGPL-3.0). Current focus: **M1 individual net worth**. Shared finances (M2) come later; keep the household model intact but don't build partner features yet.
 
 ## Read first
 

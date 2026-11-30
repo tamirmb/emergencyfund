@@ -10,6 +10,8 @@ import { createTestDatabase } from "./test-db.js";
 /** In-memory Plaid stand-in. Public token "public-<name>" exchanges to access token "access-<name>". */
 function createFakePlaid() {
   const items = new Map<string, FetchAccountsResult | ProviderError>();
+  const removed: string[] = [];
+  let removeError: ProviderError | null = null;
   const provider: LinkProvider = {
     id: "plaid",
     async createLinkToken({ accessToken }) {
@@ -25,8 +27,19 @@ function createFakePlaid() {
       if (result instanceof ProviderError) throw result;
       return result;
     },
+    async removeItem(accessToken) {
+      if (removeError) throw removeError;
+      removed.push(accessToken);
+    },
   };
-  return { provider, items };
+  return {
+    provider,
+    items,
+    removed,
+    failRemovalWith(error: ProviderError | null) {
+      removeError = error;
+    },
+  };
 }
 
 const usd = { currency: "USD", officialName: null, availableMinor: null, limitMinor: null } as const;
@@ -286,5 +299,55 @@ describe("household isolation", () => {
   it("rejects unauthenticated requests", async () => {
     expect((await api.app.request("/api/net-worth")).status).toBe(401);
     expect((await api.app.request("/api/connections/sync", { method: "POST" })).status).toBe(401);
+  });
+});
+
+describe("disconnect", () => {
+  async function countRows(connectionId: string) {
+    const accounts = await db
+      .select({ id: schema.financialAccount.id })
+      .from(schema.financialAccount)
+      .where(eq(schema.financialAccount.connectionId, connectionId));
+    const [conn] = await db.select().from(schema.connection).where(eq(schema.connection.id, connectionId));
+    return { connection: conn ? 1 : 0, accounts: accounts.length };
+  }
+
+  it("revokes the Plaid item and deletes the connection with its accounts and history", async () => {
+    const { cookie } = await api.signUp("Alex");
+    const { connectionId } = await connectAlexBank(cookie);
+
+    const response = await api.call(cookie, `/api/connections/${connectionId}`, { method: "DELETE" });
+    expect(response.status).toBe(200);
+    expect(fake.removed).toEqual(["access-alex"]);
+    expect(await countRows(connectionId)).toEqual({ connection: 0, accounts: 0 });
+
+    const body = await netWorth(cookie);
+    expect(body.accounts).toEqual([]);
+    expect(body.household.netWorthMinor).toBe("0");
+  });
+
+  it("keeps the connection when Plaid fails, so the user can retry", async () => {
+    const { cookie } = await api.signUp("Alex");
+    const { connectionId } = await connectAlexBank(cookie);
+    fake.failRemovalWith(new ProviderError("unknown", "INTERNAL_SERVER_ERROR", "plaid down"));
+
+    const response = await api.call(cookie, `/api/connections/${connectionId}`, { method: "DELETE" });
+    expect(response.status).toBe(502);
+    expect(await countRows(connectionId)).toEqual({ connection: 1, accounts: 3 });
+  });
+
+  it("returns 404 for another household's connection", async () => {
+    const { connectionId } = await setupCouple();
+    const jordan = await api.signUp("Jordan");
+    const response = await api.call(jordan.cookie, `/api/connections/${connectionId}`, { method: "DELETE" });
+    expect(response.status).toBe(404);
+    expect(fake.removed).toEqual([]);
+  });
+
+  it("only lets the member who connected it, or a household owner, disconnect", async () => {
+    const { sam, connectionId } = await setupCouple();
+    const response = await api.call(sam.cookie, `/api/connections/${connectionId}`, { method: "DELETE" });
+    expect(response.status).toBe(403);
+    expect(await countRows(connectionId)).toEqual({ connection: 1, accounts: 3 });
   });
 });

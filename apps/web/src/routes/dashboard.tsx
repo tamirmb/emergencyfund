@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { NetWorthOverview } from "../components/net-worth-overview";
-import { ConnectAccountButton, ReconnectButton } from "../components/plaid-connect";
+import { ConnectAccountButton, DisconnectButton, ReconnectButton } from "../components/plaid-connect";
 import { apiFetch, meQuery, netWorthQuery } from "../lib/api";
 import { authClient } from "../lib/auth-client";
 
@@ -79,8 +79,8 @@ export function DashboardPage() {
             </div>
             <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
               {netWorth.connections.map((conn) => (
-                <li key={conn.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                  <span className="font-medium">{conn.institutionName ?? "Connecting…"}</span>
+                <li key={conn.id} className="flex items-center gap-4 px-4 py-3 text-sm">
+                  <span className="flex-1 font-medium">{conn.institutionName ?? "Connecting…"}</span>
                   {conn.status === "needs_reauth" ? (
                     <ReconnectButton connectionId={conn.id} />
                   ) : conn.status === "error" ? (
@@ -90,6 +90,7 @@ export function DashboardPage() {
                       {conn.lastSyncedAt ? `Updated ${new Date(conn.lastSyncedAt).toLocaleString()}` : "Not synced yet"}
                     </span>
                   )}
+                  <DisconnectButton connectionId={conn.id} institutionName={conn.institutionName} />
                 </li>
               ))}
             </ul>
