@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { createAuth } from "../src/auth.js";
+import { createSecretCipher } from "../src/crypto.js";
 import { createHousehold } from "../src/households.js";
 import { createTestDatabase } from "./test-db.js";
 
@@ -16,7 +17,7 @@ beforeAll(async () => {
   testDb = await createTestDatabase();
   db = testDb.db;
   const auth = createAuth({ db, secret: "test-secret-that-is-at-least-32-characters", baseURL, trustedOrigins: [] });
-  app = createApp({ auth, db });
+  app = createApp({ auth, db, cipher: createSecretCipher(Buffer.alloc(32, 1).toString("base64")) });
 });
 
 afterAll(async () => {

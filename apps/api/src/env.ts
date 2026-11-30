@@ -6,6 +6,16 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
   TRUSTED_ORIGINS: z.string().default(""),
   PORT: z.coerce.number().int().positive().default(3000),
+  /** 32 random bytes, base64. Encrypts provider access tokens. Generate with: openssl rand -base64 32 */
+  APP_ENCRYPTION_KEY: z
+    .string()
+    .refine(
+      (value) => Buffer.from(value, "base64").length === 32,
+      "APP_ENCRYPTION_KEY must be 32 bytes, base64 encoded",
+    ),
+  PLAID_CLIENT_ID: z.string().optional(),
+  PLAID_SECRET: z.string().optional(),
+  PLAID_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   /** When set, the API also serves the built web app from this directory. */
   WEB_DIST_DIR: z.string().optional(),
 });
