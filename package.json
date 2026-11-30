@@ -1,0 +1,26 @@
+{
+  "name": "emergencyfund",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm db:up && pnpm --parallel --filter \"./apps/*\" dev",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose stop db",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:generate": "pnpm --filter @emergencyfund/db generate",
+    "db:migrate": "pnpm --filter @emergencyfund/db migrate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}
