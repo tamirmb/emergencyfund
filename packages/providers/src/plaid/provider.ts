@@ -8,7 +8,34 @@ export interface PlaidConfig {
   secret: string;
   env: "sandbox" | "production";
   clientName?: string;
+  /** Registered OAuth redirect URI (Plaid Dashboard). Required for banks that log in on their own site. */
+  redirectUri?: string;
 }
+
+/** Products requested for new connections. Investments and liabilities attach only where the bank supports them. */
+export const LINK_PRODUCTS = ["transactions"] as const;
+export const LINK_OPTIONAL_PRODUCTS = ["investments", "liabilities"] as const;
+
+/**
+ * Build the /link/token/create request. Pure, so it can be unit tested without the SDK.
+ * @param input.accessToken When set, builds an update-mode request (no products).
+ */
+export function buildLinkTokenRequest(config: PlaidConfig, input: { clientUserId: string; accessToken?: string }) {
+  return {
+    client_name: config.clientName ?? "EmergencyFund",
+    language: "en",
+    country_codes: ["US" as const],
+    user: { client_user_id: input.clientUserId },
+    ...(config.redirectUri ? { redirect_uri: config.redirectUri } : {}),
+    // Update mode takes the access token and no products.
+    ...(input.accessToken
+      ? { access_token: input.accessToken }
+      : { products: [...LINK_PRODUCTS], optional_products: [...LINK_OPTIONAL_PRODUCTS] }),
+  };
+}
+
+/** Plaid codes meaning the Item no longer exists, so removal already happened. */
+const alreadyRemovedCodes = new Set(["ITEM_NOT_FOUND", "INVALID_ACCESS_TOKEN"]);
 
 const reauthCodes = new Set(["ITEM_LOGIN_REQUIRED", "PENDING_EXPIRATION", "PENDING_DISCONNECT", "ACCESS_NOT_GRANTED"]);
 
@@ -45,19 +72,8 @@ export function createPlaidProvider(config: PlaidConfig): LinkProvider {
   return {
     id: "plaid",
 
-    async createLinkToken({ clientUserId, accessToken }) {
-      const response = await call(() =>
-        client.link.createToken({
-          client_name: config.clientName ?? "EmergencyFund",
-          language: "en",
-          country_codes: ["US"],
-          user: { client_user_id: clientUserId },
-          // Update mode takes the access token and no products.
-          ...(accessToken
-            ? { access_token: accessToken }
-            : { products: ["transactions"], optional_products: ["investments", "liabilities"] }),
-        }),
-      );
+    async createLinkToken(input) {
+      const response = await call(() => client.link.createToken(buildLinkTokenRequest(config, input)));
       return response.link_token;
     },
 
@@ -74,6 +90,15 @@ export function createPlaidProvider(config: PlaidConfig): LinkProvider {
         institutionName: response.item.institution_name ?? null,
         accounts: response.accounts.map((account) => mapPlaidAccount(account)),
       };
+    },
+
+    async removeItem(accessToken) {
+      try {
+        await call(() => client.item.remove({ access_token: accessToken }));
+      } catch (error) {
+        if (error instanceof ProviderError && error.providerCode && alreadyRemovedCodes.has(error.providerCode)) return;
+        throw error;
+      }
     },
   };
 }
